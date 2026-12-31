@@ -46,6 +46,8 @@ Skript log-dakı `Failed password` sətirlərini tapır və hər IP-nin uğursuz
 - `1.1.220.166`, `1.13.79.144` və `1.14.1.5` real IP-lərdir. 31 dekabr 2026-da blocklist.de siyahısında idilər və AbuseIPDB balları 100 idi. Bal zamanla dəyişə bilər.
 - `203.0.113.45` və `198.51.100.7` sənədləşdirmə üçün ayrılıb və API-yə göndərilmir.
 
+Bu log üzərində nümunə araşdırma: [SSH brute force hesabatı](reports/ssh-brute-force.md).
+
 ## Nəticələr
 
 Terminalda ən yüksək bal yuxarıda göstərilir. Bal eynidirsə, uğursuz girişi çox olan IP əvvəl gəlir.
