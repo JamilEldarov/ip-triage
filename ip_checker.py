@@ -7,8 +7,12 @@ import urllib.parse
 import urllib.request
 
 from dotenv import load_dotenv
+from rich.console import Console
+from rich.markup import escape
+from rich.table import Table
 
 API_URL = "https://api.abuseipdb.com/api/v2/check"
+COLORS = {"TEHLUKELI": "red", "SUBHELI": "yellow", "ASAGI RISK": "green"}
 
 
 def read_ips(path):
@@ -36,6 +40,30 @@ def verdict(score):
     if score >= 25:
         return "SUBHELI"
     return "ASAGI RISK"
+
+
+def sort_score(row):
+    """Balı olmayan sətirləri cədvəlin sonuna göndərir."""
+    return -1 if row["score"] == "" else row["score"]
+
+
+def show_table(results):
+    """Nəticələri rəngli cədvəl kimi göstərir, ən yüksək bal yuxarıda."""
+    table = Table(title="IP Triage")
+    for name in ["IP", "Bal", "Sikayet", "Olke", "Netice"]:
+        table.add_column(name)
+
+    for row in sorted(results, key=sort_score, reverse=True):
+        table.add_row(
+            escape(row["ip"]),
+            str(row["score"]),
+            str(row["reports"]),
+            row["country"] or "",
+            escape(row["result"]),
+            style=COLORS.get(row["result"], "dim"),
+        )
+
+    Console().print(table)
 
 
 def main():
@@ -76,8 +104,7 @@ def main():
         writer.writeheader()
         writer.writerows(results)
 
-    for row in results:
-        print(f"{row['ip']:<20} {row['result']}")
+    show_table(results)
     print("\nHesabat: report.csv")
 
 
