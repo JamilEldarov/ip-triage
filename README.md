@@ -1,6 +1,10 @@
+<p align="center">
+  <img src="assets/icon.svg" width="120" alt="IP Triage ikonu">
+</p>
+
 # IP Triage
 
-`ips.txt` faylındakı IP-ləri AbuseIPDB-də yoxlayır və nəticəni `report.csv` faylına yazır.
+`ips.txt` faylındakı IP-ləri AbuseIPDB-də yoxlayır, nəticəni terminalda rəngli cədvəl kimi göstərir və `report.csv` faylına yazır.
 
 ## Quraşdırma
 
@@ -31,13 +35,15 @@ python3 ip_checker.py
 
 ## Nəticələr
 
-| Nəticə | Mənası |
-|---|---|
-| `TEHLUKELI` | Bal 75-100 |
-| `SUBHELI` | Bal 25-74 |
-| `ASAGI RISK` | Bal 0-24 |
-| `DAXILI/XUSUSI IP` | İnternetdə istifadə olunmayan IP, API-yə göndərilmir |
-| `YANLIS FORMAT` | Düzgün IP deyil |
-| `XETA: ...` | API sorğusu alınmadı |
+Terminalda ən yüksək bal yuxarıda göstərilir.
+
+| Nəticə | Rəng | Mənası |
+|---|---|---|
+| `TEHLUKELI` | Qırmızı | Bal 75-100 |
+| `SUBHELI` | Sarı | Bal 25-74 |
+| `ASAGI RISK` | Yaşıl | Bal 0-24 |
+| `DAXILI/XUSUSI IP` | Solğun | İnternetdə istifadə olunmayan IP, API-yə göndərilmir |
+| `YANLIS FORMAT` | Solğun | Düzgün IP deyil |
+| `XETA: ...` | Solğun | API sorğusu alınmadı |
 
 Hədlər təlim üçün seçilib, AbuseIPDB-nin rəsmi hədləri deyil.
