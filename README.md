@@ -4,7 +4,7 @@
 
 # IP Triage
 
-`ips.txt` faylındakı IP-ləri AbuseIPDB-də yoxlayır, nəticəni terminalda rəngli cədvəl kimi göstərir və `report.csv` faylına yazır.
+`ips.txt` və ya SSH log faylındakı IP-ləri AbuseIPDB-də yoxlayır, nəticəni terminalda rəngli cədvəl kimi göstərir və `report.csv` faylına yazır.
 
 ## Quraşdırma
 
@@ -33,9 +33,22 @@ Yoxlamaq istədiyiniz IP-ləri `ips.txt` faylına yazın, hər sətirdə bir IP.
 python3 ip_checker.py
 ```
 
+SSH log faylını yoxlamaq üçün onun adını əmrə əlavə edin:
+
+```bash
+python3 ip_checker.py sample_auth.log
+```
+
+Skript log-dakı `Failed password` sətirlərini tapır və hər IP-nin uğursuz giriş sayını da göstərir.
+
+`sample_auth.log` təlim üçün hazırlanmış nümunədir, **oradakı hadisələr uydurmadır**:
+
+- `1.1.220.166`, `1.13.79.144` və `1.14.1.5` real IP-lərdir. 31 dekabr 2026-da blocklist.de siyahısında idilər və AbuseIPDB balları 100 idi. Bal zamanla dəyişə bilər.
+- `203.0.113.45` və `198.51.100.7` sənədləşdirmə üçün ayrılıb və API-yə göndərilmir.
+
 ## Nəticələr
 
-Terminalda ən yüksək bal yuxarıda göstərilir.
+Terminalda ən yüksək bal yuxarıda göstərilir. Bal eynidirsə, uğursuz girişi çox olan IP əvvəl gəlir.
 
 | Nəticə | Rəng | Mənası |
 |---|---|---|

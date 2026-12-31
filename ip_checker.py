@@ -2,6 +2,7 @@ import csv
 import ipaddress
 import json
 import os
+import sys
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -10,6 +11,8 @@ from dotenv import load_dotenv
 from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
+
+from log_parser import count_failed_logins
 
 API_URL = "https://api.abuseipdb.com/api/v2/check"
 COLORS = {"TEHLUKELI": "red", "SUBHELI": "yellow", "ASAGI RISK": "green"}
@@ -42,20 +45,22 @@ def verdict(score):
     return "ASAGI RISK"
 
 
-def sort_score(row):
-    """Balı olmayan sətirləri cədvəlin sonuna göndərir."""
-    return -1 if row["score"] == "" else row["score"]
+def sort_key(row):
+    """Əvvəl bala, sonra uğursuz giriş sayına görə sıralayır. Balı olmayanlar sonda."""
+    score = -1 if row["score"] == "" else row["score"]
+    return score, row["failed_logins"] or 0
 
 
 def show_table(results):
     """Nəticələri rəngli cədvəl kimi göstərir, ən yüksək bal yuxarıda."""
     table = Table(title="IP Triage")
-    for name in ["IP", "Bal", "Sikayet", "Olke", "Netice"]:
+    for name in ["IP", "Ugursuz giris", "Bal", "Sikayet", "Olke", "Netice"]:
         table.add_column(name)
 
-    for row in sorted(results, key=sort_score, reverse=True):
+    for row in sorted(results, key=sort_key, reverse=True):
         table.add_row(
             escape(row["ip"]),
+            str(row["failed_logins"]),
             str(row["score"]),
             str(row["reports"]),
             row["country"] or "",
@@ -73,9 +78,20 @@ def main():
         print("Xeta: ABUSEIPDB_API_KEY teyin edilmeyib.")
         return
 
+    if len(sys.argv) > 1:
+        log_path = sys.argv[1]
+        if not os.path.isfile(log_path):
+            print(f"Xeta: {log_path} fayli tapilmadi.")
+            return
+        failed_logins = count_failed_logins(log_path)
+        ips = list(failed_logins)
+    else:
+        failed_logins = {}
+        ips = read_ips("ips.txt")
+
     results = []
-    for text in read_ips("ips.txt"):
-        row = {"ip": text, "score": "", "reports": "", "country": "", "result": ""}
+    for text in ips:
+        row = {"ip": text, "failed_logins": failed_logins.get(text, ""), "score": "", "reports": "", "country": "", "result": ""}
         results.append(row)
 
         try:
@@ -100,7 +116,7 @@ def main():
         row["result"] = verdict(data["abuseConfidenceScore"])
 
     with open("report.csv", "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=["ip", "score", "reports", "country", "result"])
+        writer = csv.DictWriter(f, fieldnames=["ip", "failed_logins", "score", "reports", "country", "result"])
         writer.writeheader()
         writer.writerows(results)
 

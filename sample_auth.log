@@ -1,0 +1,16 @@
+Dec 31 10:01:12 server sshd[1201]: Failed password for root from 203.0.113.45 port 52144 ssh2
+Dec 31 10:01:15 server sshd[1201]: Failed password for root from 203.0.113.45 port 52146 ssh2
+Dec 31 10:01:19 server sshd[1202]: Failed password for invalid user admin from 203.0.113.45 port 52150 ssh2
+Dec 31 10:02:40 server sshd[1210]: Accepted password for jamil from 192.168.1.20 port 50012 ssh2
+Dec 31 10:03:05 server sshd[1215]: Failed password for jamil from 198.51.100.7 port 41822 ssh2
+Dec 31 10:03:30 server sshd[1216]: Connection closed by 198.51.100.7 port 41822
+Dec 31 10:04:01 server sshd[1220]: Failed password for root from 1.1.220.166 port 40112 ssh2
+Dec 31 10:04:03 server sshd[1220]: Failed password for root from 1.1.220.166 port 40114 ssh2
+Dec 31 10:04:06 server sshd[1221]: Failed password for invalid user admin from 1.1.220.166 port 40118 ssh2
+Dec 31 10:04:08 server sshd[1221]: Failed password for invalid user test from 1.1.220.166 port 40120 ssh2
+Dec 31 10:04:11 server sshd[1222]: Failed password for invalid user oracle from 1.1.220.166 port 40126 ssh2
+Dec 31 10:05:20 server sshd[1230]: Failed password for root from 1.13.79.144 port 33810 ssh2
+Dec 31 10:05:24 server sshd[1230]: Failed password for root from 1.13.79.144 port 33812 ssh2
+Dec 31 10:05:29 server sshd[1231]: Failed password for invalid user ubuntu from 1.13.79.144 port 33820 ssh2
+Dec 31 10:06:02 server sshd[1240]: Failed password for root from 1.14.1.5 port 58220 ssh2
+Dec 31 10:06:07 server sshd[1240]: Failed password for root from 1.14.1.5 port 58224 ssh2
