@@ -6,6 +6,10 @@
 
 `ips.txt` və ya SSH log faylındakı IP-ləri AbuseIPDB-də yoxlayır, nəticəni terminalda rəngli cədvəl kimi göstərir və `report.csv` faylına yazır.
 
+<p align="center">
+  <img src="assets/screenshot.png" width="700" alt="IP Triage-in terminalda rəngli nəticə cədvəli">
+</p>
+
 ## Quraşdırma
 
 1. [AbuseIPDB](https://www.abuseipdb.com) saytında pulsuz hesab açın və API bölməsində key yaradın.
