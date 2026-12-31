@@ -1,68 +1,99 @@
 <p align="center">
-  <img src="assets/icon.svg" width="120" alt="IP Triage ikonu">
+  <img src="assets/icon.svg" width="120" alt="IP Triage icon">
 </p>
 
 # IP Triage
 
-`ips.txt` və ya SSH log faylındakı IP-ləri AbuseIPDB-də yoxlayır, nəticəni terminalda rəngli cədvəl kimi göstərir və `report.csv` faylına yazır.
+**English** | [Azərbaycanca](README.az.md)
+
+A Python tool that extracts failed SSH logins from logs, checks the IP addresses against AbuseIPDB and shows which ones to investigate first.
 
 <p align="center">
-  <img src="assets/terminal-output.png" width="700" alt="IP Triage-in terminalda rəngli nəticə cədvəli">
+  <img src="assets/terminal-output.png" width="700" alt="Color-coded IP Triage results in the terminal">
 </p>
 
-## Quraşdırma
+**Sample investigation:** [SSH brute force report](reports/ssh-brute-force.md) (in Azerbaijani), based on the sample log in this repository.
 
-1. [AbuseIPDB](https://www.abuseipdb.com) saytında pulsuz hesab açın və API bölməsində key yaradın.
-2. Lazımi kitabxananı quraşdırın:
+## Features
+
+- Finds `Failed password` lines in SSH logs and counts attempts per IP
+- Also accepts a plain list of IPs, one per line
+- Checks public IPs against AbuseIPDB (reports from the last 90 days)
+- Skips invalid and non-public addresses without using API requests
+- Sorts results by risk in a color-coded table and saves them to `report.csv`
+- Keeps the API key out of the code
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["SSH log or ips.txt"] --> B["Extract IPs"]
+    B --> C{"Valid public IP?"}
+    C -- Yes --> D["AbuseIPDB check"]
+    D --> E["Risk level"]
+    C -- No --> F["Marked, not sent to API"]
+    E --> G["Table and report.csv"]
+    F --> G
+```
+
+## Setup
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/JamilEldarov/ip-triage.git
+   cd ip-triage
+   ```
+
+2. Install the dependencies:
 
    ```bash
    pip install -r requirements.txt
    ```
 
-3. Nümunə faylı `.env` adı ilə kopyalayın:
+3. Create a free [AbuseIPDB](https://www.abuseipdb.com) account and generate an API key.
+4. Copy the example file:
 
    ```bash
    cp .env.example .env
    ```
 
-4. `.env` faylını açın və `your_api_key_here` əvəzinə öz API key-inizi yazın.
+5. Open `.env` and replace `your_api_key_here` with your key.
 
-`.env` faylını heç kimlə paylaşmayın. O, `.gitignore`-dadır, ona görə Git onu götürmür.
+Never share your `.env` file. It is listed in `.gitignore`, so Git does not track it.
 
-## İstifadə
+## Usage
 
-Yoxlamaq istədiyiniz IP-ləri `ips.txt` faylına yazın, hər sətirdə bir IP. Sonra:
-
-```bash
-python3 ip_checker.py
-```
-
-SSH log faylını yoxlamaq üçün onun adını əmrə əlavə edin:
+Check an SSH log:
 
 ```bash
 python3 ip_checker.py sample_auth.log
 ```
 
-Skript log-dakı `Failed password` sətirlərini tapır və hər IP-nin uğursuz giriş sayını da göstərir.
+Check the IPs in `ips.txt`:
 
-`sample_auth.log` təlim üçün hazırlanmış nümunədir, **oradakı hadisələr uydurmadır**:
+```bash
+python3 ip_checker.py
+```
 
-- `1.1.220.166`, `1.13.79.144` və `1.14.1.5` real IP-lərdir. 31 dekabr 2026-da blocklist.de siyahısında idilər və AbuseIPDB balları 100 idi. Bal zamanla dəyişə bilər.
-- `203.0.113.45` və `198.51.100.7` sənədləşdirmə üçün ayrılıb və API-yə göndərilmir.
+## Results
 
-Bu log üzərində nümunə araşdırma: [SSH brute force hesabatı](reports/ssh-brute-force.md).
+The highest score comes first. If scores are equal, the IP with more failed logins comes first. The tool's output is in Azerbaijani:
 
-## Nəticələr
-
-Terminalda ən yüksək bal yuxarıda göstərilir. Bal eynidirsə, uğursuz girişi çox olan IP əvvəl gəlir.
-
-| Nəticə | Rəng | Mənası |
+| Output | Color | Meaning |
 |---|---|---|
-| `TEHLUKELI` | Qırmızı | Bal 75-100 |
-| `SUBHELI` | Sarı | Bal 25-74 |
-| `ASAGI RISK` | Yaşıl | Bal 0-24 |
-| `DAXILI/XUSUSI IP` | Solğun | İnternetdə istifadə olunmayan IP, API-yə göndərilmir |
-| `YANLIS FORMAT` | Solğun | Düzgün IP deyil |
-| `XETA: ...` | Solğun | API sorğusu alınmadı |
+| `TEHLUKELI` | Red | High risk, score 75-100 |
+| `SUBHELI` | Yellow | Suspicious, score 25-74 |
+| `ASAGI RISK` | Green | Low risk, score 0-24 |
+| `DAXILI/XUSUSI IP` | Dim | Private or reserved IP, not sent to the API |
+| `YANLIS FORMAT` | Dim | Not a valid IP address |
+| `XETA: ...` | Dim | The API request failed |
 
-Hədlər təlim üçün seçilib, AbuseIPDB-nin rəsmi hədləri deyil.
+The thresholds were chosen for learning purposes and are not official AbuseIPDB values. A low score does not prove that an IP is safe, so use the results as a starting point for investigation.
+
+## Sample data
+
+**The events in `sample_auth.log` are fictional.**
+
+- `1.1.220.166`, `1.13.79.144` and `1.14.1.5` are real IPs. On December 31, 2026 they were on the blocklist.de list and had an AbuseIPDB score of 100. Scores change over time.
+- `203.0.113.45` and `198.51.100.7` are reserved for documentation and are not sent to the API.
