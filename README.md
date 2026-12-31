@@ -26,7 +26,7 @@ A Python tool that extracts failed SSH logins from logs, checks the IP addresses
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["SSH log or ips.txt"] --> B["Extract IPs"]
     B --> C{"Valid public IP?"}
     C -- Yes --> D["AbuseIPDB check"]

@@ -26,7 +26,7 @@ SSH log-dan uğursuz girişləri tapan, IP-ləri AbuseIPDB-də yoxlayan və hans
 ## Necə işləyir
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["SSH log və ya ips.txt"] --> B["IP-ləri çıxarır"]
     B --> C{"Düzgün və açıq IP?"}
     C -- Bəli --> D["AbuseIPDB yoxlaması"]
